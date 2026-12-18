@@ -5,6 +5,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ## [Unreleased]
 
+### Fixed
+
+- Unknown rule IDs in comma-separated `slop-check-ignore` lists no longer stop later known IDs from being ignored ([#222](https://github.com/tisankanj/slop-check/issues/222)).
+
 ### Added
 
 - `lint-escape` rule (low weight, on by default, skips tests) flags bare lint suppressions
