@@ -231,7 +231,7 @@ are skipped.
 Before release, every rule ran against express, requests, cobra and ky: about
 83,000 lines of code written by people. Any rule that fired on normal human code
 more than once in ten was narrowed or switched off. On those four repos the
-default rules now report 23 findings in total, almost all of them real restating
+default rules now report 19 findings in total, almost all of them real restating
 comments and real `as any` casts.
 
 To repeat that run on the pinned commits, run `npm run calibrate` from a clone
