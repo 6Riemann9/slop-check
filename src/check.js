@@ -25,19 +25,27 @@ function ignoredRulesFor(text) {
   }
   const ids = new Set([first[1]]);
   rest = rest.slice(first[0].length);
+  // An unknown word after a comma is skipped, so a typo does not end the list. A space after
+  // that word ends it, so a note such as `empty-catch, the debug-leftover is fine` names no rule.
+  let afterUnknown = false;
   while (true) {
     const next = NEXT_RULE_WORD.exec(rest);
     if (!next) {
       break;
     }
-    if (!KNOWN_RULE_IDS.has(next[3])) {
-      if (next[1]) {
-        rest = rest.slice(next[0].length);
-        continue;
-      }
+    const afterComma = Boolean(next[1]);
+    if (afterUnknown && !afterComma) {
       break;
     }
-    ids.add(next[3]);
+    if (!KNOWN_RULE_IDS.has(next[3])) {
+      if (!afterComma) {
+        break;
+      }
+      afterUnknown = true;
+    } else {
+      afterUnknown = false;
+      ids.add(next[3]);
+    }
     rest = rest.slice(next[0].length);
   }
   return ids;

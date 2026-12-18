@@ -5,10 +5,6 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ## [Unreleased]
 
-### Fixed
-
-- Unknown rule IDs in comma-separated `slop-check-ignore` lists no longer stop later known IDs from being ignored ([#222](https://github.com/tisankanj/slop-check/issues/222)).
-
 ### Added
 
 - `lint-escape` rule (low weight, on by default, skips tests) flags bare lint suppressions
@@ -63,6 +59,11 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
   `Fake.catch(function () {})` ([#9](https://github.com/tisankanj/slop-check/issues/9)).
 
 ### Fixed
+
+- An unknown rule id in a comma-separated `slop-check-ignore` list, such as a typo, no longer
+  ends the list, so the known ids after it are still skipped. A space after that unknown word
+  does end the list, so a note such as `empty-catch, the debug-leftover is fine` does not skip
+  `debug-leftover` ([#222](https://github.com/tisankanj/slop-check/issues/222)).
 
 - `slop-check-ignore` now reads space-separated rule ids as well as comma-separated ones
   (for example `slop-check-ignore debug-leftover empty-catch`), both on code lines and in
