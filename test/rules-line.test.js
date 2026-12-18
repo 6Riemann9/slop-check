@@ -485,6 +485,57 @@ describe('every line', () => {
   });
   test('skips lines marked slop-check-ignore', () => {
     assert.deepEqual(ruleIds('a.js', ['debugger; // slop-check-ignore']), []);
+    assert.deepEqual(ruleIds('a.js', ['debugger; // slop-check-ignore: test fixture']), []);
+  });
+  test('skips comma- or space-separated rule ids after slop-check-ignore', () => {
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore debug-leftover empty-catch']),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore debug-leftover, empty-catch']),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore debug-leftover empty-catch, restating-comment']),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore debug-leftover,']),
+      ['empty-catch'],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore debug-leftover, empty-catch,']),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore empty-catch fixture data']),
+      ['debug-leftover'],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore empty-catch because of a fixture']),
+      ['debug-leftover'],
+    );
+    assert.deepEqual(
+      ruleIds('a.js', ['try { console.debug(1); } catch (e) {} // slop-check-ignore empty-catch unknown-rule debug-leftover']),
+      ['debug-leftover'],
+    );
+    assert.deepEqual(
+      ruleIds('a.md', [`supercharge ${EM_DASH} text <!-- slop-check-ignore buzzword em-dash -->`]),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('a.md', [`supercharge ${EM_DASH} text <!-- slop-check-ignore buzzword em-dash-->`]),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('a.md', [`supercharge ${EM_DASH} text <!-- slop-check-ignore buzzword-->`]),
+      ['em-dash'],
+    );
+    assert.deepEqual(
+      ruleIds('a.md', [`supercharge ${EM_DASH} text <!-- slop-check-ignore-->`]),
+      [],
+    );
   });
   test('skips files of unknown type', () => {
     assert.deepEqual(ruleIds('a.xyz', ['debugger;']), []);

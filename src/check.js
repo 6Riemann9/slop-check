@@ -8,23 +8,32 @@ import { RULES } from './rules.js';
 export const MAX_LINE_LENGTH = 1000;
 const IGNORE_MARKER = 'slop-check-ignore';
 const KNOWN_RULE_IDS = new Set(RULES.map((rule) => rule.id));
+// Stops before `-->` so an HTML comment closing without a space keeps the last rule id.
+const RULE_WORD = String.raw`([a-z0-9]+(?:-[a-z0-9]+)*)(?=-->|$|[^a-z0-9-])`;
+const FIRST_RULE_WORD = new RegExp(`^\\s+${RULE_WORD}`);
+const NEXT_RULE_WORD = new RegExp(`^(?:\\s*,\\s*|\\s+)${RULE_WORD}`);
 
 function ignoredRulesFor(text) {
   const idx = text.indexOf(IGNORE_MARKER);
   if (idx === -1) {
     return null;
   }
-  const after = text.slice(idx + IGNORE_MARKER.length);
-  const firstMatch = after.match(/^\s+([a-z0-9][a-z0-9-]*)/);
-  if (!firstMatch || !KNOWN_RULE_IDS.has(firstMatch[1])) {
+  let rest = text.slice(idx + IGNORE_MARKER.length);
+  const first = FIRST_RULE_WORD.exec(rest);
+  if (!first || !KNOWN_RULE_IDS.has(first[1])) {
     return 'all';
   }
-  const listMatch = after.trimStart().match(/^([a-z0-9][a-z0-9-]*(?:\s*,\s*[a-z0-9][a-z0-9-]*)*)/);
-  return new Set(
-    listMatch[1]
-      .split(/\s*,\s*/)
-      .filter((id) => KNOWN_RULE_IDS.has(id)),
-  );
+  const ids = new Set([first[1]]);
+  rest = rest.slice(first[0].length);
+  while (true) {
+    const next = NEXT_RULE_WORD.exec(rest);
+    if (!next || !KNOWN_RULE_IDS.has(next[1])) {
+      break;
+    }
+    ids.add(next[1]);
+    rest = rest.slice(next[0].length);
+  }
+  return ids;
 }
 
 function commentOf(text, style, extension, state) {

@@ -60,6 +60,12 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `slop-check-ignore` now reads space-separated rule ids as well as comma-separated ones
+  (for example `slop-check-ignore debug-leftover empty-catch`), both on code lines and in
+  commit messages. It stops at the first word that is not a known rule id, so a trailing
+  note does not suppress other rules
+  ([#217](https://github.com/tisankanj/slop-check/issues/217)).
+
 - On macOS, a reader that closes stdout early no longer makes the CLI print a stack trace and
   exit 2. The run ends quietly with the exit code it already had
   ([#140](https://github.com/tisankanj/slop-check/issues/140)).
