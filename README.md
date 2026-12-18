@@ -462,8 +462,9 @@ Thank you to everyone who has made slop-check better:
 [LittlePhantom20](https://github.com/Phantom6Paradise7),
 [Hemino](https://github.com/miscos330),
 [Beehtrix](https://github.com/Beehtrix),
-[sync_riyansh](https://github.com/Riyanshverma) and
-[Divyansh Gupta](https://github.com/Divyanshgupta2580).
+[sync_riyansh](https://github.com/Riyanshverma),
+[Divyansh Gupta](https://github.com/Divyanshgupta2580) and
+[Shivang Shukla](https://github.com/amshivang).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
