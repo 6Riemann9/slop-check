@@ -11,7 +11,7 @@ const KNOWN_RULE_IDS = new Set(RULES.map((rule) => rule.id));
 // Stops before `-->` so an HTML comment closing without a space keeps the last rule id.
 const RULE_WORD = String.raw`([a-z0-9]+(?:-[a-z0-9]+)*)(?=-->|$|[^a-z0-9-])`;
 const FIRST_RULE_WORD = new RegExp(`^\\s+${RULE_WORD}`);
-const NEXT_RULE_WORD = new RegExp(`^(?:\\s*,\\s*|\\s+)${RULE_WORD}`);
+const NEXT_RULE_WORD = new RegExp(`^(\\s*,\\s*|\\s+)${RULE_WORD}`);
 
 function ignoredRulesFor(text) {
   const idx = text.indexOf(IGNORE_MARKER);
@@ -27,11 +27,19 @@ function ignoredRulesFor(text) {
   rest = rest.slice(first[0].length);
   while (true) {
     const next = NEXT_RULE_WORD.exec(rest);
-    if (!next || !KNOWN_RULE_IDS.has(next[1])) {
+    if (!next) {
       break;
     }
-    ids.add(next[1]);
-    rest = rest.slice(next[0].length);
+    const sep = next[1];
+    const id = next[2];
+    if (KNOWN_RULE_IDS.has(id)) {
+      ids.add(id);
+      rest = rest.slice(next[0].length);
+    } else if (sep.includes(',')) {
+      rest = rest.slice(next[0].length);
+    } else {
+      break;
+    }
   }
   return ids;
 }
