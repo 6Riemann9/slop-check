@@ -361,35 +361,22 @@ test('slop-check-ignore skips only named rules when followed by known rule ids',
   );
 });
 
-test('slop-check-ignore supports comma-separated rule ids in commit messages', (t) => {
+const EM_DASH = String.fromCharCode(0x2014);
+
+test('slop-check-ignore supports comma- and space-separated rule ids in commit messages', (t) => {
   const dir = makeRepo(t);
+  const config = { rules: { 'em-dash': 'on' }, ignore: [], maxScore: null, warnings: [] };
   git(dir, 'checkout', '-q', '-b', 'feature');
-  writeFileSync(join(dir, 'a.js'), 'const a = 1;\n');
-  git(dir, 'add', '.');
-  git(
-    dir,
-    'commit',
-    '-q',
-    '-m',
-    'feat: supercharge 🚀 <!-- slop-check-ignore buzzword, emoji-in-code -->',
-  );
 
-  const branch = runCheck({ cwd: dir, mode: 'branch' });
-  assert.deepEqual(branch.findings, []);
+  commitFile(dir, 'a.js', 'const a = 1;\n', `feat: supercharge ${EM_DASH} cache <!-- slop-check-ignore buzzword, em-dash -->`);
+  assert.deepEqual(runCheck({ cwd: dir, mode: 'branch', config }).findings, []);
 
-  writeFileSync(join(dir, 'b.js'), 'const b = 2;\n');
-  git(dir, 'add', '.');
-  git(
-    dir,
-    'commit',
-    '-q',
-    '-m',
-    'feat: supercharge 🚀 <!-- slop-check-ignore emoji-in-code -->',
-  );
+  commitFile(dir, 'b.js', 'const b = 2;\n', `feat: supercharge ${EM_DASH} cache <!-- slop-check-ignore buzzword em-dash -->`);
+  assert.deepEqual(runCheck({ cwd: dir, mode: 'branch', config }).findings, []);
 
-  const branch2 = runCheck({ cwd: dir, mode: 'branch' });
+  commitFile(dir, 'c.js', 'const c = 3;\n', `feat: supercharge ${EM_DASH} cache <!-- slop-check-ignore em-dash -->`);
   assert.deepEqual(
-    branch2.findings.map((f) => f.rule),
+    runCheck({ cwd: dir, mode: 'branch', config }).findings.map((f) => f.rule),
     ['buzzword'],
   );
 });
